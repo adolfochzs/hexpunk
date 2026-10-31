@@ -250,11 +250,10 @@ export function useChainData(refreshMs = 20 * 60 * 1000) {
           };
         });
 
-        // Combine and sort by blockNumber descending, take latest 10
+        // Combine and sort by blockNumber descending (preserve full history for monitor scroll)
         const allEvents = [...parsedMemos, ...parsedAnnouncements].sort((a, b) => {
           return a.blockNumber < b.blockNumber ? 1 : a.blockNumber > b.blockNumber ? -1 : 0;
         });
-        const recent = allEvents.slice(0, 10);
 
         const activeCustodians = new Set(
           memoLogs.map((log) => log.topics[1]?.toLowerCase()).filter(Boolean)
@@ -262,8 +261,8 @@ export function useChainData(refreshMs = 20 * 60 * 1000) {
 
         if (!cancelled)
           setData({
-            events: recent,
-            scars: recent, // alias so existing references remain valid
+            events: allEvents,
+            scars: allEvents, // full history accessible via scroll
             totalScars: memoLogs.length,
             totalAnnouncements: announcementLogs.length,
             burnedFragments: formatTokens(burnedRaw),
