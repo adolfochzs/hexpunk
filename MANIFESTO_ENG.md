@@ -189,11 +189,11 @@ During the organism's initial 90 days, the creator wallet retains limited admini
 
 ## 7. Radical Autonomy and Custodian Zero
 
-Ninety days after public genesis (November 24, 2026), all control powers will be irreversibly revoked:
+Upon completion of Day 90 (Base Mainnet Block `#62810729`, tx `0xffcd0e4acb18396369ddee5338dacf2271d6af8fa9df6e54b3db0d3c6eb8a15b`), all control powers were irreversibly revoked on-chain:
 
-- No entity will ever pause the economy.
-- No authority will ever mint additional memory.
-- The master admin key is destroyed forever.
+- No entity can ever pause the economy (`PAUSE_ROLE` & `UNPAUSE_ROLE` revoked).
+- No authority can ever mint additional memory (`MINT_ROLE` revoked).
+- The master admin key is destroyed forever (`DEFAULT_ADMIN_ROLE` renounced via `renounceLastAdmin()`).
 - No blacklists or whitelists can ever be introduced. Radical openness is sealed permanently.
 
 Custodian Zero retains only frozen, non-transferable identity keys (Voice, Face, Ritual). These cannot be used to confiscate or move user funds. They represent the final trace of human presence within the organism.

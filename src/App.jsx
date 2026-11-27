@@ -5,6 +5,7 @@ import { useMemoryHole } from "./hooks/useMemoryHole";
 import { useRewardsClaim, REWARDS_CLAIM_ADDR } from "./hooks/useRewardsClaim";
 import PathologistPage from "./components/PathologistPage";
 import { translations } from "./translations";
+import { DAY90_SEAL_RECORD } from "./data/historicalCheckpoint";
 
 // ─── Project constants ─────────────────────────────────────────────────────────
 // Day 0 = Official Drop Genesis on Base Mainnet (Aug 26, 2026, 6:00 PM CST)
@@ -251,7 +252,12 @@ export default function App() {
           <div>NETWORK<b>Base Mainnet</b></div>
           <div>SUPPLY<b>3,000,000</b></div>
           <div>STANDARD<b>B20</b></div>
-          <div>DAY<b>{currentDay} / {TOTAL_DAYS}</b></div>
+          <div>
+            {lang === "es" ? "GOBERNANZA" : "GOVERNANCE"}
+            <b style={{ color: "var(--acid)" }}>
+              {lang === "es" ? "DÍA 90 · SELLADA ✓" : "DAY 90 · SEALED ✓"}
+            </b>
+          </div>
         </div>
         <div className="hero-cta">
           <button className="btn primary" onClick={() => handleScrollTo("memoryhole")}>
@@ -299,21 +305,34 @@ export default function App() {
       {/* ══════════ ORGANISM MONITOR ══════════ */}
       <section id="monitor">
         <div className="wrap">
-          <div className="eyebrow">
-            {t.monitor.eyebrow}
-            {chainData.loading && (
-              <span style={{ color: "var(--acid)", fontSize: 9, marginLeft: 8, animation: "pulse 1s infinite" }}>
-                ● SYNCING
-              </span>
-            )}
-            {!chainData.loading && !chainData.error && (
-              <span style={{ color: "var(--acid)", fontSize: 9, marginLeft: 8 }}>
-                ● LIVE
-              </span>
-            )}
+          <div className="monitor-header-row">
+            <div>
+              <div className="eyebrow">
+                {t.monitor.eyebrow}
+                {(chainData.loading || chainData.syncing) && (
+                  <span style={{ color: "var(--acid)", fontSize: 9, marginLeft: 8, animation: "pulse 1s infinite" }}>
+                    ● SYNCING
+                  </span>
+                )}
+                {!chainData.loading && !chainData.syncing && !chainData.error && (
+                  <span style={{ color: "var(--acid)", fontSize: 9, marginLeft: 8 }}>
+                    ● LIVE
+                  </span>
+                )}
+              </div>
+              <h2>{t.monitor.title}</h2>
+              <p className="lede">{t.monitor.lede}</p>
+            </div>
+            <button
+              type="button"
+              className="btn-monitor-sync"
+              onClick={() => chainData.refresh?.()}
+              disabled={chainData.syncing}
+              title="Sync latest Base Mainnet blocks"
+            >
+              {chainData.syncing ? t.monitor.syncingBtn : t.monitor.syncBtn}
+            </button>
           </div>
-          <h2>{t.monitor.title}</h2>
-          <p className="lede">{t.monitor.lede}</p>
 
           {/* ── Live feed ──────────────────────────────────────────────────── */}
           <div className="feed">
@@ -329,7 +348,7 @@ export default function App() {
               </div>
             ) : (
               chainData.scars.map((item, i) => (
-                <div className="feed-row" key={i}>
+                <div className="feed-row" key={item.uid || i}>
                   <FeedTag type={item.type || "memo"} />
                   <div className="feed-addr">{item.from}</div>
                   <div className="feed-msg">
@@ -351,6 +370,20 @@ export default function App() {
                           </a>
                         )}
                       </>
+                    ) : item.type === "sealed" ? (
+                      <>
+                        renounceLastAdmin() →{" "}
+                        <span style={{ color: "var(--acid)", fontWeight: 700 }}>"{item.memo}"</span>
+                      </>
+                    ) : item.type === "burn" ? (
+                      <>
+                        burnWithMemo →{" "}
+                        {item.memo ? (
+                          <span className="quote">"{item.memo}"</span>
+                        ) : (
+                          <span style={{ color: "var(--ink-dim)" }}>[no epitaph]</span>
+                        )}
+                      </>
                     ) : (
                       <>
                         transferWithMemo →{" "}
@@ -370,7 +403,7 @@ export default function App() {
                       style={{ color: "var(--ink-dim)", textDecoration: "none" }}
                       title="View on Basescan"
                     >
-                      {item.timeAgo}
+                      {item.timeAgo} ↗
                     </a>
                   </div>
                 </div>
@@ -793,8 +826,17 @@ export default function App() {
                     </tr>
                     <tr>
                       <td>Administration Window</td>
-                      <td>90 Days (Expires Nov 24, 2026)</td>
-                      <td>Permanent Admin-Less Migration</td>
+                      <td>90 Days (Completed · Block #62810729)</td>
+                      <td>
+                        <a
+                          href={`https://basescan.org/tx/${DAY90_SEAL_RECORD.renounceAdminTx}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={{ color: "var(--acid)", textDecoration: "underline" }}
+                        >
+                          Admin-Less Forever · Verified ↗
+                        </a>
+                      </td>
                     </tr>
                     <tr>
                       <td>Documentation</td>
@@ -885,18 +927,38 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="day90">
-                <div className="eyebrow" style={{ marginBottom: 8 }}>{t.tokenomics.tempGovTitle}</div>
-                <div style={{ fontFamily: "var(--mono)", fontSize: 13, color: "var(--ink-dim)" }}>
+              <div className="day90 sealed">
+                <div className="eyebrow" style={{ marginBottom: 8, color: "var(--acid)" }}>
+                  ● {t.tokenomics.tempGovTitle}
+                </div>
+                <div style={{ fontFamily: "var(--mono)", fontSize: 13, color: "var(--ink-dim)", lineHeight: 1.5 }}>
                   {t.tokenomics.tempGovSubtitle}
                 </div>
                 <div className="day90-bar">
-                  <div className="day90-fill" style={{ width: `${(currentDay / TOTAL_DAYS) * 100}%` }} />
+                  <div className="day90-fill" style={{ width: "100%" }} />
                 </div>
                 <div className="day90-label">
                   <span>{t.tokenomics.day0}</span>
-                  <span>{t.tokenomics.today}: DAY {currentDay}</span>
-                  <span>{t.tokenomics.day90Sealed}</span>
+                  <span style={{ color: "var(--acid)", fontWeight: 700 }}>{t.tokenomics.today}</span>
+                  <span style={{ color: "var(--acid)", fontWeight: 700 }}>{t.tokenomics.day90Sealed}</span>
+                </div>
+                <div className="day90-proofs">
+                  <a
+                    href={`https://basescan.org/tx/${DAY90_SEAL_RECORD.renounceAdminTx}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="day90-proof-link"
+                  >
+                    {t.tokenomics.proofAdminTx}
+                  </a>
+                  <a
+                    href={`https://basescan.org/tx/${DAY90_SEAL_RECORD.transmission090Tx}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="day90-proof-link secondary"
+                  >
+                    {t.tokenomics.proofVoiceTx}
+                  </a>
                 </div>
               </div>
             </div>
@@ -911,9 +973,46 @@ export default function App() {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td>PAUSE_ROLE</td><td>Emergency switch</td><td><span className="status-dot temp" />{t.tokenomics.tempBadge}</td></tr>
-                  <tr><td>UNPAUSE_ROLE</td><td>Emergency switch complement</td><td><span className="status-dot temp" />{t.tokenomics.tempBadge}</td></tr>
-                  <tr><td>DEFAULT_ADMIN_ROLE</td><td>Role master key</td><td><span className="status-dot temp" />{t.tokenomics.tempBadge}</td></tr>
+                  <tr>
+                    <td>DEFAULT_ADMIN_ROLE</td>
+                    <td>Role master key</td>
+                    <td>
+                      <span className="status-dot revoked" />
+                      <a href={`https://basescan.org/tx/${DAY90_SEAL_RECORD.renounceAdminTx}`} target="_blank" rel="noreferrer" className="role-revoked-link">
+                        {t.tokenomics.revokedBadge} ↗
+                      </a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>PAUSE_ROLE</td>
+                    <td>Emergency switch</td>
+                    <td>
+                      <span className="status-dot revoked" />
+                      <a href={`https://basescan.org/tx/${DAY90_SEAL_RECORD.revokePauseTx}`} target="_blank" rel="noreferrer" className="role-revoked-link">
+                        {t.tokenomics.revokedBadge} ↗
+                      </a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>UNPAUSE_ROLE</td>
+                    <td>Emergency switch complement</td>
+                    <td>
+                      <span className="status-dot revoked" />
+                      <a href={`https://basescan.org/tx/${DAY90_SEAL_RECORD.revokeUnpauseTx}`} target="_blank" rel="noreferrer" className="role-revoked-link">
+                        {t.tokenomics.revokedBadge} ↗
+                      </a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>MINT_ROLE</td>
+                    <td>Token emission authority</td>
+                    <td>
+                      <span className="status-dot revoked" />
+                      <a href={`https://basescan.org/tx/${DAY90_SEAL_RECORD.revokeMintTx}`} target="_blank" rel="noreferrer" className="role-revoked-link">
+                        {t.tokenomics.revokedBadge} ↗
+                      </a>
+                    </td>
+                  </tr>
                   <tr><td>OPERATOR_ROLE</td><td>The Voice — official announcements</td><td><span className="status-dot perm" />{t.tokenomics.permBadge}</td></tr>
                   <tr><td>METADATA_ROLE</td><td>The Face — visual identity</td><td><span className="status-dot perm" />{t.tokenomics.permBadge}</td></tr>
                   <tr><td>BURN_ROLE</td><td>The Ritual — Memory Hole only</td><td><span className="status-dot perm" />{t.tokenomics.permBadge}</td></tr>

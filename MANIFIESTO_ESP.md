@@ -208,15 +208,15 @@ La capacidad de emisión (`MINT_ROLE`) no fue ejercida: el suministro total del 
 
 ## 7. Autonomía Radical y el Custodio Cero
 
-Transcurridos noventa días desde el despliegue inicial, los poderes de control serán eliminados de forma irreversible.
+Cumplidos los noventa días desde el despliegue inicial (Bloque `#62810729` en Base Mainnet, tx `0xffcd0e4acb18396369ddee5338dacf2271d6af8fa9df6e54b3db0d3c6eb8a15b`), todos los poderes de control fueron eliminados de forma irreversible on-chain:
 
-Después de este evento:
+Estado permanente verificado:
 
-- ❌ Ningún individuo podrá pausar la economía del token
-- ❌ Ninguna autoridad podrá ampliar la emisión de memoria
-- ❌ La llave maestra de roles quedará destruida para siempre
-- ❌ Ninguna entidad podrá agregar listas negras ni listas blancas
-- ✅ La apertura total del organismo quedará sellada e inmutable
+- ❌ Ningún individuo puede pausar la economía del token (`PAUSE_ROLE` y `UNPAUSE_ROLE` revocados)
+- ❌ Ninguna autoridad puede ampliar la emisión de memoria (`MINT_ROLE` revocado)
+- ❌ La llave maestra de roles quedó destruida para siempre (`DEFAULT_ADMIN_ROLE` renunciada vía `renounceLastAdmin()`)
+- ❌ Ninguna entidad puede agregar listas negras ni listas blancas
+- ✅ La apertura total del organismo quedó sellada e inmutable
 
 Sin embargo, el **Custodio Cero** — la cartera que originó el organismo — conserva tres capacidades congeladas e intransferibles:
 
