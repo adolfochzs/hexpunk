@@ -44,27 +44,44 @@ export default function PatientScanner({ connectedAddress, lang = "en" }) {
         body: JSON.stringify({ address: cleanAddr })
       });
 
+      if (response.status === 429) {
+        const errData = await response.json().catch(() => ({}));
+        setError(
+          lang === "es"
+            ? `Límite temporal alcanzado. Intenta de nuevo en ${errData.retryAfterSeconds || 60}s.`
+            : `Rate limit reached. Please try again in ${errData.retryAfterSeconds || 60}s.`
+        );
+        return;
+      }
+
       if (!response.ok) {
-        throw new Error("Diagnostic API returned an error.");
+        throw new Error(`Diagnostic API returned HTTP ${response.status}.`);
       }
 
       const data = await response.json();
       setReport(data);
     } catch (err) {
-      console.warn("API direct call failed, generating clientside fallback biopsy:", err);
-      // Fallback biopsy if running locally without Vercel serverless function
-      setReport({
-        specimen: cleanAddr,
-        blockCoordinate: 21980000 + Math.floor(Math.random() * 5000),
-        vitalSigns: {
-          ethBalance: "0.0014",
-          neuralPulseCount: 42,
-          isDormant: false
-        },
-        stage: "Stage 2: Fragmented Necrosis",
-        memo: `SCAR-${cleanAddr.slice(2, 8).toUpperCase()}`,
-        fullReport: `[SPECIMEN ${cleanAddr} // CLINICAL RECORD]\n\nHISTOLOGY: Neural pulses detected in distributed Base ledger. Gas reserves indicate persistent but deteriorating data flow. Scattered token shards occupy dormant register slots.\n\nFORENSIC VERDICT: Memory integrity exhibits progressive entropy. The organism resists deletion, leaving corrupted scars in the fossil strata.\n\n[MEMO: BIT-ROT-${cleanAddr.slice(2, 6).toUpperCase()}-ACTIVE]`
-      });
+      if (import.meta.env.DEV) {
+        console.warn("API direct call failed in DEV, generating local fallback biopsy:", err);
+        setReport({
+          specimen: cleanAddr,
+          blockCoordinate: 21980000 + Math.floor(Math.random() * 5000),
+          vitalSigns: {
+            ethBalance: "0.0014",
+            neuralPulseCount: 42,
+            isDormant: false
+          },
+          stage: "Stage 2: Fragmented Necrosis (LOCAL DEV)",
+          memo: `SCAR-${cleanAddr.slice(2, 8).toUpperCase()}`,
+          fullReport: `[LOCAL DEV FALLBACK // SPECIMEN ${cleanAddr}]\n\nServerless /api/diagnose unavailable in local Vite dev server.`
+        });
+      } else {
+        setError(
+          lang === "es"
+            ? "No se pudo completar la autopsia on-chain en este momento. Intenta de nuevo en unos segundos."
+            : "Could not complete the on-chain autopsy right now. Please try again in a few seconds."
+        );
+      }
     } finally {
       setIsLoading(false);
       setScanStep("");

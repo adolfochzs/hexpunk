@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { useWriteContract, useWaitForTransactionReceipt } from "wagmi";
+import { useWriteContract, useWaitForTransactionReceipt, usePublicClient } from "wagmi";
 
 // ─── Contract addresses ────────────────────────────────────────────────────────
 export const REWARDS_CLAIM_ADDR = "0x17d138064C32c97ED546b285E466c30370546e99";
@@ -39,6 +39,7 @@ export function useRewardsClaim() {
   const [errorMsg, setErrorMsg] = useState(null);
 
   const { writeContractAsync } = useWriteContract();
+  const publicClient = usePublicClient();
 
   const { isLoading: isClaimPending, isSuccess: isClaimConfirmed } =
     useWaitForTransactionReceipt({ hash: claimTxHash });
@@ -64,8 +65,15 @@ export function useRewardsClaim() {
       }
 
       try {
+        const invalid = tokenIds.find((id) => !/^\d+$/.test(String(id).trim()));
+        if (invalid !== undefined) {
+          setErrorMsg(`Invalid Token ID "${invalid}". Use positive integers separated by commas (e.g. 1, 2, 5).`);
+          setStep("error");
+          return;
+        }
+
         setStep("claiming");
-        const formattedIds = tokenIds.map((id) => BigInt(id));
+        const formattedIds = tokenIds.map((id) => BigInt(String(id).trim()));
 
         const tx = await writeContractAsync({
           address: REWARDS_CLAIM_ADDR,
@@ -75,6 +83,12 @@ export function useRewardsClaim() {
         });
 
         setTxHash(tx);
+        if (publicClient) {
+          const receipt = await publicClient.waitForTransactionReceipt({ hash: tx });
+          if (receipt.status !== "success") {
+            throw new Error("Claim transaction reverted on-chain.");
+          }
+        }
         setStep("done");
       } catch (e) {
         const msg = e?.shortMessage || e?.message || "Claim transaction failed";
@@ -82,7 +96,7 @@ export function useRewardsClaim() {
         setStep("error");
       }
     },
-    [writeContractAsync]
+    [writeContractAsync, publicClient]
   );
 
   return {

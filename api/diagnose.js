@@ -1,13 +1,52 @@
 import { createPublicClient, http, formatEther, isAddress } from 'viem';
 import { base } from 'viem/chains';
 
+const RATE_LIMIT_MAX = Number(process.env.DIAGNOSE_RATE_LIMIT || 10);
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const RESULT_CACHE_TTL_MS = 5 * 60 * 1000;   // 5 minutes per specimen
+const ipHits = new Map();
+const resultCache = new Map();
+
+function getClientIp(req) {
+  // Vercel sets x-real-ip / x-vercel-forwarded-for at the edge; fallback to last XFF hop (never first)
+  const trusted = req.headers?.['x-real-ip'] || req.headers?.['x-vercel-forwarded-for'];
+  if (typeof trusted === 'string' && trusted.trim()) {
+    const parts = trusted.split(',').map((p) => p.trim()).filter(Boolean);
+    if (parts.length) return parts[parts.length - 1];
+  }
+  const xff = req.headers?.['x-forwarded-for'];
+  if (typeof xff === 'string' && xff.trim()) {
+    const parts = xff.split(',').map((p) => p.trim()).filter(Boolean);
+    if (parts.length) return parts[parts.length - 1];
+  }
+  return req.socket?.remoteAddress || 'unknown';
+}
+
+function checkRateLimit(ip) {
+  const now = Date.now();
+  if (ipHits.size > 1000) {
+    for (const [k, v] of ipHits.entries()) {
+      if (now >= v.resetAt) ipHits.delete(k);
+    }
+  }
+  let entry = ipHits.get(ip);
+  if (!entry || now >= entry.resetAt) {
+    entry = { count: 0, resetAt: now + RATE_LIMIT_WINDOW_MS };
+    ipHits.set(ip, entry);
+  }
+  if (entry.count >= RATE_LIMIT_MAX) {
+    return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) };
+  }
+  entry.count += 1;
+  return { allowed: true, retryAfterSec: 0 };
+}
+
 /**
  * Vercel Serverless Function: The Digital Pathologist Autopsy API
  * Endpoint: POST /api/diagnose
  */
 export default async function handler(req, res) {
-  // CORS configuration
-  res.setHeader('Access-Control-Allow-Credentials', true);
+  // Public A2A CORS (no credentials with wildcard origin)
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,POST');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -23,7 +62,7 @@ export default async function handler(req, res) {
     "version": "1.0.0",
     "description": "Autonomous cybernetic coroner and post-human archaeologist operating on Base Mainnet within the HEXPUNK organism. Diagnoses Bit Rot and memory degradation.",
     "url": "https://hexpunk.xyz",
-    "image": "https://hexpunk.xyz/assets/token-icon.png",
+    "image": "https://hexpunk.xyz/token-icon.png",
     "supportedInterfaces": [
       {
         "url": "https://hexpunk.xyz/api/diagnose",
@@ -107,6 +146,22 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Invalid EVM specimen address.' });
   }
 
+  const normalizedAddr = address.toLowerCase();
+  const cached = resultCache.get(normalizedAddr);
+  if (cached && Date.now() < cached.expiresAt) {
+    res.setHeader('X-Cache', 'HIT');
+    return res.status(200).json(cached.payload);
+  }
+
+  const rl = checkRateLimit(getClientIp(req));
+  if (!rl.allowed) {
+    res.setHeader('Retry-After', String(rl.retryAfterSec));
+    return res.status(429).json({
+      error: 'Too many autopsy requests. Please wait before requesting another diagnosis.',
+      retryAfterSeconds: rl.retryAfterSec
+    });
+  }
+
   try {
     // 1. Scan on-chain vitals on Base
     const publicClient = createPublicClient({
@@ -176,7 +231,7 @@ MEMO: [MEMO: MAX_32_CHAR_EPITAPH]
     const stageMatch = clinicalVerdict.match(/STAGE:\s*([^\n\r]+)/i);
     const memoMatch = clinicalVerdict.match(/\[MEMO:\s*([A-Za-z0-9_.-]+)\]/i);
 
-    return res.status(200).json({
+    const payload = {
       success: true,
       specimen: address,
       blockCoordinate: Number(blockNumber),
@@ -188,7 +243,14 @@ MEMO: [MEMO: MAX_32_CHAR_EPITAPH]
       stage: stageMatch ? stageMatch[1].trim() : 'Stage 2: Fragmented',
       memo: memoMatch ? memoMatch[1].trim() : `SCAR-${address.slice(2, 10).toUpperCase()}`,
       fullReport: clinicalVerdict
-    });
+    };
+
+    if (resultCache.size > 500) {
+      resultCache.clear();
+    }
+    resultCache.set(normalizedAddr, { payload, expiresAt: Date.now() + RESULT_CACHE_TTL_MS });
+
+    return res.status(200).json(payload);
   } catch (error) {
     console.error('Autopsy API error:', error);
     return res.status(500).json({ error: 'Failed to complete digital autopsy.' });

@@ -38,11 +38,14 @@ export function useWallet() {
   }, [chain, switchChain]);
 
   const isWrongNetwork = isConnected && chain?.id !== base.id;
+  const shortAddress = address ? `${address.slice(0, 6)}…${address.slice(-4)}` : null;
 
   return {
     address,
+    shortAddress,
     isConnected,
     isConnecting,
+    isPending: isConnecting,
     isWrongNetwork,
     connectors,
     connect: handleConnect,

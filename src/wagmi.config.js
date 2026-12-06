@@ -3,7 +3,7 @@ import { base } from "wagmi/chains";
 import { injected, walletConnect, coinbaseWallet } from "@wagmi/connectors";
 
 // ─── RPC endpoints ────────────────────────────────────────────────────────────
-const CDP_RPC      = import.meta.env.VITE_CDP_RPC_URL || "https://api.developer.coinbase.com/rpc/v1/base/bfKcCJ7nH3vh6dHauxcFRjYFxhRHFbmI";
+const CDP_RPC      = import.meta.env.VITE_CDP_RPC_URL || "";
 const ALCHEMY_KEY  = import.meta.env.VITE_ALCHEMY_KEY || "";
 const ALCHEMY_URL  = ALCHEMY_KEY
   ? `https://base-mainnet.g.alchemy.com/v2/${ALCHEMY_KEY}`
@@ -17,7 +17,7 @@ export const wagmiConfig = createConfig({
   chains: [base],
   transports: {
     [base.id]: fallback([
-      http(CDP_RPC),
+      ...(CDP_RPC ? [http(CDP_RPC)] : []),
       ...(ALCHEMY_URL ? [http(ALCHEMY_URL)] : []),
       http("https://mainnet.base.org"),
     ]),
@@ -34,7 +34,7 @@ export const wagmiConfig = createConfig({
     // silently hangs deciding between Smart Wallet / extension / QR popup.
     coinbaseWallet({
       appName: "HEXPUNK",
-      appLogoUrl: "https://www.hexpunk.xyz/favicon.ico",
+      appLogoUrl: "https://www.hexpunk.xyz/token-icon.png",
       preference: {
         options: "all", // "all" (default) | "smartWalletOnly" | "eoaOnly"
       },

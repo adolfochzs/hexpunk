@@ -1,7 +1,9 @@
+import { useState } from "react";
 import PatientScanner from "./PatientScanner";
 import ScarsFeed from "./ScarsFeed";
 
 export default function PathologistPage({ wallet, lang, setLang, onBack, t }) {
+  const [showConnectors, setShowConnectors] = useState(false);
   const p = t.pathologistPage;
 
   return (
@@ -27,18 +29,44 @@ export default function PathologistPage({ wallet, lang, setLang, onBack, t }) {
               {lang === "es" ? "EN" : "ES"}
             </button>
             {wallet.isConnected ? (
-              <button type="button" className="btn-wallet-connected" onClick={wallet.disconnect}>
-                {wallet.shortAddress}
-              </button>
-            ) : (
               <button
                 type="button"
-                className="btn-connect-portal"
-                onClick={wallet.openModal}
-                disabled={wallet.isPending}
+                className="btn-wallet-connected"
+                onClick={wallet.isWrongNetwork ? wallet.ensureBase : wallet.disconnect}
+                title={wallet.address}
               >
-                {wallet.isPending ? "…" : lang === "es" ? "CONECTAR" : "CONNECT"}
+                {wallet.isWrongNetwork
+                  ? "⚠ WRONG NETWORK"
+                  : wallet.shortAddress || `${wallet.address?.slice(0, 6)}…${wallet.address?.slice(-4)}`}
               </button>
+            ) : (
+              <div style={{ position: "relative" }}>
+                <button
+                  type="button"
+                  className="btn-connect-portal"
+                  onClick={() => setShowConnectors((v) => !v)}
+                  disabled={wallet.isConnecting}
+                >
+                  {wallet.isConnecting ? "…" : lang === "es" ? "CONECTAR" : "CONNECT"}
+                </button>
+                {showConnectors && (
+                  <div className="connector-menu">
+                    {wallet.connectors.map((c) => (
+                      <button
+                        key={c.uid}
+                        type="button"
+                        className="connector-item"
+                        onClick={() => {
+                          wallet.connect(c);
+                          setShowConnectors(false);
+                        }}
+                      >
+                        {c.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             )}
           </div>
         </div>

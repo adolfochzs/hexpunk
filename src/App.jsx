@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useChainData } from "./hooks/useChainData";
 import { useWallet } from "./hooks/useWallet";
-import { useMemoryHole } from "./hooks/useMemoryHole";
+import { useMemoryHole, utf8ByteLength, truncateUtf8Bytes } from "./hooks/useMemoryHole";
 import { useRewardsClaim, REWARDS_CLAIM_ADDR } from "./hooks/useRewardsClaim";
 import PathologistPage from "./components/PathologistPage";
 import { translations } from "./translations";
@@ -358,11 +358,11 @@ export default function App() {
                           [{item.id}]
                         </span>{" "}
                         <span className="quote">"{item.description}"</span>
-                        {item.uri && (
+                        {item.uri && /^https:\/\//i.test(item.uri) && (
                           <a
                             href={item.uri}
                             target="_blank"
-                            rel="noreferrer"
+                            rel="noopener noreferrer"
                             style={{ color: "var(--yellow)", marginLeft: 8, textDecoration: "underline", fontSize: 11 }}
                             title={item.uri}
                           >
@@ -472,13 +472,13 @@ export default function App() {
                   rows="3"
                   placeholder={t.memoryHole.fieldEpitaphPh}
                   value={epitaph}
-                  onChange={(e) => setEpitaph(e.target.value.slice(0, 32))}
+                  onChange={(e) => setEpitaph(truncateUtf8Bytes(e.target.value, 32))}
                 />
                 <div
                   className="count"
-                  style={{ color: epitaph.length >= 32 ? "var(--magenta)" : "var(--ink-dim)" }}
+                  style={{ color: utf8ByteLength(epitaph) >= 32 ? "var(--magenta)" : "var(--ink-dim)" }}
                 >
-                  {epitaph.length} / 32
+                  {utf8ByteLength(epitaph)} / 32 bytes
                 </div>
               </div>
               {/* ── Wallet required gate ── */}
@@ -1142,6 +1142,13 @@ export default function App() {
                     onClick={() => setShowConnectors(true)}
                   >
                     {lang === "es" ? "CONECTAR WALLET" : "CONNECT WALLET"}
+                  </button>
+                </div>
+              ) : wallet.isWrongNetwork ? (
+                <div className="ritual-status error">
+                  ⚠ {lang === "es" ? "Cambia a Base Mainnet en tu wallet para reclamar" : "Switch to Base Mainnet in your wallet to claim"}
+                  <button className="btn-switch" onClick={wallet.ensureBase}>
+                    {lang === "es" ? "Cambiar a Base" : "Switch to Base"}
                   </button>
                 </div>
               ) : (

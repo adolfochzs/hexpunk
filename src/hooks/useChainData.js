@@ -36,16 +36,17 @@ const ANNOUNCEMENT_TOPIC0  = "0xccebf8218a62875909564adef86a6f4df81503cb617221e7
 const MAX_LOG_BLOCK_SPAN   = 99_999; // CDP RPC max range is 100,000 blocks (~55 hours per call)
 
 // ─── RPC endpoints ────────────────────────────────────────────────────────────
-const CDP_RPC      = import.meta.env.VITE_CDP_RPC_URL || "https://api.developer.coinbase.com/rpc/v1/base/bfKcCJ7nH3vh6dHauxcFRjYFxhRHFbmI";
+const CDP_RPC      = import.meta.env.VITE_CDP_RPC_URL || "";
 const ALCHEMY_KEY  = import.meta.env.VITE_ALCHEMY_KEY || "";
 const ALCHEMY_RPC  = ALCHEMY_KEY
   ? `https://base-mainnet.g.alchemy.com/v2/${ALCHEMY_KEY}`
   : null;
+const PRIMARY_RPC  = CDP_RPC || ALCHEMY_RPC || "https://mainnet.base.org";
 
 const client = createPublicClient({
   chain: base,
   transport: fallback([
-    http(CDP_RPC),
+    ...(CDP_RPC ? [http(CDP_RPC)] : []),
     ...(ALCHEMY_RPC ? [http(ALCHEMY_RPC)] : []),
     http("https://mainnet.base.org"),
   ]),
@@ -116,7 +117,7 @@ function timeAgo(unixSeconds) {
 
 // ─── Direct RPC Log Scanner (Zero Indexer Delay) ─────────────────────────────
 async function fetchLiveLogsChunk(fromBlock, toBlock) {
-  const res = await fetch(CDP_RPC, {
+  const res = await fetch(PRIMARY_RPC, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

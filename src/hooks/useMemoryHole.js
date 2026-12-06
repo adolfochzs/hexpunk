@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { useWriteContract, useWaitForTransactionReceipt } from "wagmi";
+import { useWriteContract, useWaitForTransactionReceipt, usePublicClient } from "wagmi";
 import { parseUnits } from "viem";
 
 // ─── Contract addresses ────────────────────────────────────────────────────────
@@ -33,12 +33,31 @@ const MEMORY_HOLE_ABI = [
   },
 ];
 
+const _textEncoder = new TextEncoder();
+
+export function utf8ByteLength(str) {
+  return _textEncoder.encode(str || "").length;
+}
+
+export function truncateUtf8Bytes(str, maxBytes = 32) {
+  let out = "";
+  let used = 0;
+  for (const ch of str || "") {
+    const len = _textEncoder.encode(ch).length;
+    if (used + len > maxBytes) break;
+    out += ch;
+    used += len;
+  }
+  return out;
+}
+
 /**
- * Convert a UTF-8 string (max 32 chars) to a 0x-prefixed bytes32 hex string.
- * Pure JS — avoids viem's pad() incompatibility with Uint8Array.
+ * Convert a UTF-8 string (max 32 UTF-8 bytes) to a 0x-prefixed bytes32 hex string.
+ * Safely truncates multi-byte characters (accents, emojis) so padded.set() never throws RangeError.
  */
 function stringToBytes32(str) {
-  const bytes = new TextEncoder().encode(str.slice(0, 32));
+  const safeStr = truncateUtf8Bytes(str, 32);
+  const bytes = _textEncoder.encode(safeStr);
   const padded = new Uint8Array(32); // zero-padded 32-byte array
   padded.set(bytes);
   return ("0x" + Array.from(padded).map((b) => b.toString(16).padStart(2, "0")).join(""));
@@ -58,6 +77,7 @@ export function useMemoryHole() {
   const [errorMsg, setErrorMsg]     = useState(null);
 
   const { writeContractAsync } = useWriteContract();
+  const publicClient = usePublicClient();
 
   // Watch for the burn tx confirmation
   const { isLoading: isBurnPending, isSuccess: isBurnConfirmed } =
@@ -83,7 +103,7 @@ export function useMemoryHole() {
         const amount  = parseUnits(amountStr, 18);
         const epitaph = stringToBytes32(epitaphStr);
 
-        // ── Step 1: Approve ──────────────────────────────────────────────────
+        // ── Step 1: Approve & wait for on-chain confirmation ─────────────────
         setStep("approving");
         const approveTx = await writeContractAsync({
           address: TOKEN_ADDR,
@@ -93,11 +113,17 @@ export function useMemoryHole() {
         });
         setTxHash(approveTx);
 
-        // ── Step 2: castIntoTheVoid ──────────────────────────────────────────
-        setStep("approved");
-        // Small delay so wallet UX has a moment to breathe
-        await new Promise((r) => setTimeout(r, 800));
+        if (publicClient) {
+          const approveReceipt = await publicClient.waitForTransactionReceipt({ hash: approveTx });
+          if (approveReceipt.status !== "success") {
+            throw new Error("Approval transaction reverted on-chain.");
+          }
+        } else {
+          await new Promise((r) => setTimeout(r, 2500));
+        }
 
+        // ── Step 2: castIntoTheVoid & wait for confirmation ──────────────────
+        setStep("approved");
         setStep("burning");
         const burnTx = await writeContractAsync({
           address: MEMORY_HOLE_ADDR,
@@ -106,6 +132,13 @@ export function useMemoryHole() {
           args: [amount, epitaph],
         });
         setBurnTxHash(burnTx);
+
+        if (publicClient) {
+          const burnReceipt = await publicClient.waitForTransactionReceipt({ hash: burnTx });
+          if (burnReceipt.status !== "success") {
+            throw new Error("Sacrifice transaction reverted on-chain.");
+          }
+        }
         setStep("done");
       } catch (e) {
         // User rejected or tx failed
@@ -114,7 +147,7 @@ export function useMemoryHole() {
         setStep("error");
       }
     },
-    [writeContractAsync]
+    [writeContractAsync, publicClient]
   );
 
   return {

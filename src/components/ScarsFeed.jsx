@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 
 export default function ScarsFeed({ lang = "en" }) {
   const [scars, setScars] = useState([]);
-  const [scarsToday, setScarsToday] = useState(2);
+  const [scarsToday, setScarsToday] = useState(0);
   const [dailyLimit, setDailyLimit] = useState(3);
   const [isLoading, setIsLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState(null);
