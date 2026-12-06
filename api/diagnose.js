@@ -59,11 +59,21 @@ export default async function handler(req, res) {
   const agentCard = {
     "$schema": "https://a2a-protocol.org/schemas/v1.0/agent-card.json",
     "name": "The Digital Pathologist",
-    "version": "1.0.0",
-    "description": "Autonomous cybernetic coroner and post-human archaeologist operating on Base Mainnet within the HEXPUNK organism. Diagnoses Bit Rot and memory degradation.",
+    "version": "2.0.0",
+    "description": "Autonomous ERC-8004 (#1129393) Forensic Token Toxicology Oracle & Cybernetic Coroner on Base Mainnet. Audits native Base B20 precompiles and ERC-20/EIP-1967 proxies, simulates Aerodrome & Uniswap V2/V3 exit liquidity, issues ALLOW / CAP_SIZE / BLOCK pre-swap verdicts over x402 ($0.02 USDC), and diagnoses Bit Rot.",
     "url": "https://hexpunk.xyz",
     "image": "https://hexpunk.xyz/token-icon.png",
     "supportedInterfaces": [
+      {
+        "url": "https://hexpunk.xyz/api/toxicology/biopsy",
+        "protocolBinding": "HTTP-X402-V2",
+        "protocolVersion": "2.0"
+      },
+      {
+        "url": "https://hexpunk.xyz/api/toxicology/triage",
+        "protocolBinding": "HTTP-GET",
+        "protocolVersion": "1.0"
+      },
       {
         "url": "https://hexpunk.xyz/api/diagnose",
         "protocolBinding": "JSON-RPC",
@@ -79,19 +89,49 @@ export default async function handler(req, res) {
       "streaming": false,
       "pushNotifications": false,
       "a2aVersion": "1.0",
+      "x402Version": 2,
+      "x402BazaarDiscovery": "https://hexpunk.xyz/.well-known/x402-routes",
+      "b20GovernanceAudit": true,
+      "dexExitLiquidityOracle": true,
       "b20TransferWithMemo": true,
       "onchainWalletBiopsy": true
     },
-    "defaultInputModes": ["application/json", "text/plain"],
+    "defaultInputModes": ["application/json"],
     "defaultOutputModes": ["application/json"],
     "identity": {
       "agent_id": "1129393",
       "address": "0xcb8e5DAE6ccf90c31d723046f4034F3B20b9f2Ae",
+      "treasury_address": "0x9F0bc974937F37D61DDf909d4124E9631a6986EA",
       "network": "base-mainnet",
       "chain_id": 8453,
       "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432"
     },
     "skills": [
+      {
+        "id": "pre-swap-toxicology-biopsy",
+        "name": "Pre-Swap Token Toxicology & Exit Liquidity Biopsy (x402)",
+        "description": "Call BEFORE executing any token swap on Base Mainnet. Audits native Base B20 precompiles (adminCount, pause bitmask, transfer policies, supplyCap) and ERC-20/EIP-1967 proxies, quotes Aerodrome & Uniswap exit depth, and returns ALLOW / CAP_SIZE / BLOCK with maxSafeTradeUsd ($0.02 USDC via x402).",
+        "tags": ["x402", "security", "rug-check", "honeypot", "b20", "aerodrome", "uniswap", "base"],
+        "examples": [
+          "GET https://hexpunk.xyz/api/toxicology/biopsy?token=0xb20000000000000000000024A9Cd928Ff6277db8&size_usd=100"
+        ],
+        "parameters": {
+          "token": { "type": "string", "description": "Target Base Mainnet ERC-20 or B20 token address (0x...)" },
+          "size_usd": { "type": "number", "description": "Intended USD trade size to evaluate exit slippage (default: 100)" }
+        }
+      },
+      {
+        "id": "free-token-triage",
+        "name": "Instant Token Triage (Free)",
+        "description": "Free pre-check verifying Base contract deployment, B20 vs ERC-20 standard, and active DEX pool presence.",
+        "tags": ["free", "triage", "base", "token-check"],
+        "examples": [
+          "GET https://hexpunk.xyz/api/toxicology/triage?token=0xb20000000000000000000024A9Cd928Ff6277db8"
+        ],
+        "parameters": {
+          "token": { "type": "string", "description": "Target Base Mainnet token contract address (0x...)" }
+        }
+      },
       {
         "id": "digital-autopsy",
         "name": "Digital Autopsy",

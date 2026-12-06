@@ -134,6 +134,61 @@ export default function PathologistPage({ wallet, lang, setLang, onBack, t }) {
               </div>
             </div>
           </div>
+
+          {/* ── x402 v2 M2M Pre-Swap Toxicology Oracle Card ── */}
+          <div className="x402-oracle-card">
+            <div className="x402-oracle-top">
+              <div>
+                <div className="x402-oracle-eyebrow">
+                  ⚡ x402 v2 MACHINE-TO-MACHINE ORACLE · BASE MAINNET (EIP155:8453)
+                </div>
+                <h2 className="x402-oracle-title">
+                  {lang === "es"
+                    ? "BIOPSIA TOXICOLÓGICA PRE-SWAP (B20 + ERC-20 + LIQUIDEZ)"
+                    : "PRE-SWAP TOKEN TOXICOLOGY & EXIT-LIQUIDITY BIOPSY"}
+                </h2>
+                <p className="x402-oracle-desc">
+                  {lang === "es"
+                    ? "Oráculo determinista sin llaves custodiadas para agentes autónomos y bots DeFi en Base. Audita roles nativos B20 (adminCount, políticas, pausa), contratos ERC-20/Proxies EIP-1967 y liquidez real de salida en Aerodrome y Uniswap V2/V3 antes de ejecutar un swap."
+                    : "Deterministic pre-trade safety oracle for autonomous AI agents and DeFi routers on Base. Audits native B20 precompiles (adminCount, pause bitmask, policies), ERC-20/EIP-1967 proxies, and executable exit depth on Aerodrome & Uniswap V2/V3."}
+                </p>
+              </div>
+              <div className="x402-price-box">
+                <span className="x402-price-label">{lang === "es" ? "TARIFA A2A" : "A2A FEE"}</span>
+                <span className="x402-price-val">$0.02 USDC</span>
+                <span className="x402-price-sub">
+                  {lang === "es" ? "Errores 400 sin cobro" : "Failed checks are free"}
+                </span>
+              </div>
+            </div>
+
+            <div className="x402-endpoints-grid">
+              <div className="x402-ep-item">
+                <span className="x402-ep-badge free">FREE $0.00</span>
+                <code>GET /api/toxicology/triage?token=0x...</code>
+                <a
+                  href="/api/toxicology/triage?token=0xb20000000000000000000024A9Cd928Ff6277db8"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="x402-ep-try"
+                >
+                  {lang === "es" ? "Probar JSON ↗" : "Test JSON ↗"}
+                </a>
+              </div>
+              <div className="x402-ep-item">
+                <span className="x402-ep-badge paid">x402 $0.02</span>
+                <code>GET /api/toxicology/biopsy?token=0x...&amp;size_usd=100</code>
+                <a
+                  href="/.well-known/x402-routes"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="x402-ep-try"
+                >
+                  Bazaar Spec ↗
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

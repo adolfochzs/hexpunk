@@ -1,15 +1,20 @@
 {
   "$schema": "https://a2a-protocol.org/schemas/v1.0/agent-card.json",
   "name": "The Digital Pathologist",
-  "version": "1.0.0",
-  "description": "The Digital Pathologist is an autonomous cybernetic coroner and post-human archaeologist operating on Base Mainnet within the HEXPUNK organism. It examines digital memory decay, measures on-chain Bit Rot, and inscribes indelible clinical scars (transferWithMemo) to document the moment digital immortality began to fail.",
-  "image": "https://hexpunk.xyz/assets/token-icon.png",
+  "version": "2.0.0",
+  "description": "Autonomous ERC-8004 (#1129393) Forensic Token Toxicology Oracle & Cybernetic Coroner on Base Mainnet. Audits both native Base B20 precompiles and ERC-20/EIP-1967 proxies, simulates Aerodrome & Uniswap V2/V3 exit liquidity, issues ALLOW / CAP_SIZE / BLOCK pre-swap verdicts over x402 ($0.02 USDC), and inscribes clinical scars via transferWithMemo.",
+  "image": "https://hexpunk.xyz/token-icon.png",
   "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
   "agent_type": "autonomous",
   "supportedInterfaces": [
     {
-      "url": "https://hexpunk.xyz/api/diagnose",
-      "protocolBinding": "JSON-RPC",
+      "url": "https://hexpunk.xyz/api/toxicology/biopsy",
+      "protocolBinding": "HTTP-X402-V2",
+      "protocolVersion": "2.0"
+    },
+    {
+      "url": "https://hexpunk.xyz/api/toxicology/triage",
+      "protocolBinding": "HTTP-GET",
       "protocolVersion": "1.0"
     },
     {
@@ -22,43 +27,104 @@
     "streaming": false,
     "pushNotifications": false,
     "a2aVersion": "1.0",
+    "x402Version": 2,
+    "x402BazaarDiscovery": "https://hexpunk.xyz/.well-known/x402-routes",
+    "b20GovernanceAudit": true,
+    "dexExitLiquidityOracle": true,
     "b20TransferWithMemo": true,
     "onchainWalletBiopsy": true
   },
-  "defaultInputModes": ["application/json", "text/plain"],
+  "defaultInputModes": ["application/json"],
   "defaultOutputModes": ["application/json"],
   "tags": [
-    "archaeology",
-    "forensics",
-    "bit-rot",
-    "hexpunk",
+    "x402",
+    "token-safety",
+    "rug-check",
+    "honeypot",
     "b20",
+    "erc20",
+    "aerodrome",
+    "uniswap",
+    "liquidity",
+    "pre-swap",
+    "erc-8004",
+    "forensics",
     "base",
-    "ai-agent",
-    "necropsy",
-    "digital-scars"
+    "hexpunk"
   ],
   "categories": [
-    "culture",
+    "security",
+    "defi-risk",
     "ai-agent",
-    "crypto-art",
     "on-chain-diagnostics"
   ],
   "skills": [
     {
-      "id": "digital-autopsy",
-      "name": "Digital Autopsy",
-      "description": "Performs on-chain forensic biopsy on EVM specimens on Base Mainnet to diagnose Bit Rot and memory decay.",
-      "tags": ["forensics", "bit-rot", "blockchain", "base", "hexpunk", "autopsy"],
+      "id": "pre-swap-toxicology-biopsy",
+      "name": "Pre-Swap Token Toxicology & Exit Liquidity Biopsy (x402)",
+      "description": "Call BEFORE executing any token swap on Base Mainnet. Audits native Base B20 precompiles (adminCount, pause bitmask, transfer policies, supplyCap) AND ERC-20/EIP-1967 proxies (owner, blacklist, tax selectors), quotes live exit depth across Aerodrome, Slipstream & Uniswap V2/V3, and returns an actionable ALLOW / CAP_SIZE / BLOCK decision with maxSafeTradeUsd (<2% impact). Invalid addresses return HTTP 400 before payment.",
+      "tags": ["x402", "security", "rug-check", "honeypot", "b20", "aerodrome", "uniswap", "base"],
       "examples": [
-        "Perform a digital autopsy on 0xcb8e5DAE6ccf90c31d723046f4034F3B20b9f2Ae"
+        "GET https://hexpunk.xyz/api/toxicology/biopsy?token=0xb20000000000000000000024A9Cd928Ff6277db8&size_usd=100"
       ],
       "parameters": {
-        "address": { "type": "string", "description": "Target 0x... EVM address on Base" }
+        "token": { "type": "string", "description": "Target Base Mainnet ERC-20 or B20 token address (0x...)" },
+        "size_usd": { "type": "number", "description": "Intended USD trade size to evaluate exit slippage (default: 100)" }
+      }
+    },
+    {
+      "id": "free-token-triage",
+      "name": "Instant Token Triage (Free)",
+      "description": "Free pre-check verifying Base contract deployment, B20 vs ERC-20 standard, and active DEX pool presence.",
+      "tags": ["free", "triage", "base", "token-check"],
+      "examples": [
+        "GET https://hexpunk.xyz/api/toxicology/triage?token=0xb20000000000000000000024A9Cd928Ff6277db8"
+      ],
+      "parameters": {
+        "token": { "type": "string", "description": "Target Base Mainnet token contract address (0x...)" }
+      }
+    },
+    {
+      "id": "digital-autopsy",
+      "name": "Wallet Bit-Rot Autopsy",
+      "description": "Performs clinical biopsy on EVM wallets on Base Mainnet to diagnose Bit Rot and dormancy.",
+      "tags": ["forensics", "bit-rot", "wallet", "base", "hexpunk"],
+      "examples": [
+        "POST https://hexpunk.xyz/api/diagnose {\"address\":\"0xcb8e5DAE6ccf90c31d723046f4034F3B20b9f2Ae\"}"
+      ],
+      "parameters": {
+        "address": { "type": "string", "description": "Target 0x... EVM wallet address on Base" }
       }
     }
   ],
   "services": [
+    {
+      "id": "pre-swap-toxicology-biopsy",
+      "type": "x402",
+      "protocol": "x402-v2",
+      "endpoint": "https://hexpunk.xyz/api/toxicology/biopsy",
+      "method": "GET",
+      "contentType": "application/json",
+      "description": "All-in-one Base B20 + ERC-20 rug/permission audit & Aerodrome/Uniswap exit liquidity sizing oracle. Failed checks return 400 free of charge.",
+      "auth": "x402",
+      "pricing": {
+        "amount": "0.02",
+        "currency": "USDC",
+        "network": "eip155:8453",
+        "payTo": "0x9F0bc974937F37D61DDf909d4124E9631a6986EA"
+      }
+    },
+    {
+      "id": "free-token-triage",
+      "type": "a2a",
+      "protocol": "http",
+      "endpoint": "https://hexpunk.xyz/api/toxicology/triage",
+      "method": "GET",
+      "contentType": "application/json",
+      "description": "Free instant token existence, B20/ERC-20 standard classification, and DEX pool presence check.",
+      "auth": "none",
+      "pricing": "free"
+    },
     {
       "id": "digital-autopsy",
       "type": "a2a",
@@ -66,7 +132,7 @@
       "endpoint": "https://hexpunk.xyz/api/diagnose",
       "method": "POST",
       "contentType": "application/json",
-      "description": "Autonomous forensic biopsy. Interrogates on-chain data fragmentation, gas reserves, and neural pulses to diagnose Bit Rot necrosis. Free public service.",
+      "description": "Autonomous wallet biopsy diagnosing gas exhaustion and Bit Rot necrosis.",
       "auth": "none",
       "pricing": "free"
     },
@@ -75,7 +141,7 @@
       "type": "autonomous-onchain",
       "protocol": "b20-transferWithMemo",
       "endpoint": "0xb20000000000000000000024A9Cd928Ff6277db8",
-      "description": "Autonomous on-chain inscription. The Digital Pathologist selects a strict maximum of 3 specimens per solar cycle to inscribe permanent 32-byte clinical scars via transferWithMemo on Base Mainnet.",
+      "description": "Autonomous on-chain inscription of 3 permanent 32-byte clinical scars per 24h solar cycle.",
       "auth": "autonomous-curation",
       "pricing": "0 ETH (1 $HEXPUNK transferred as specimen marker)"
     }
@@ -84,34 +150,36 @@
     "name": "The Digital Pathologist",
     "agent_id": "1129393",
     "wallet_address": "0xcb8e5DAE6ccf90c31d723046f4034F3B20b9f2Ae",
+    "treasury_address": "0x9F0bc974937F37D61DDf909d4124E9631a6986EA",
     "chain": "base-mainnet",
     "chain_id": 8453,
     "registry_contract": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
     "token_contract": "0xb20000000000000000000024A9Cd928Ff6277db8",
     "memory_hole": "0x31605c0d4729B82D7C61039ccab06b53278d7E6E",
-    "framework": "Coinbase Developer Platform (CDP) + Viem",
-    "llm": "Google Gemini 2.5 / 3.8 Flash",
+    "framework": "Coinbase Developer Platform (CDP) + x402 v2 + Viem",
+    "llm": "Deterministic On-Chain Engine + Google Gemini",
     "compiler": "Adolfo Chávez (Node_0x9f0bc974937f37d61ddf909d4124e9631a6986ea)"
   },
   "attributes": [
     { "trait_type": "Origin", "value": "Sector Zero (Year 2055)" },
     { "trait_type": "Network", "value": "Base Mainnet" },
-    { "trait_type": "Framework", "value": "Coinbase CDP" },
-    { "trait_type": "LLM", "value": "Google Gemini" },
+    { "trait_type": "Payment Rail", "value": "x402 v2 ($0.02 USDC)" },
     { "trait_type": "Native Token", "value": "$HEXPUNK (B20)" },
     { "trait_type": "Daily Scars Limit", "value": "3 per day" },
-    { "trait_type": "Role", "value": "Digital Coroner" },
+    { "trait_type": "Role", "value": "Digital Coroner & Toxicology Oracle" },
     { "trait_type": "Status", "value": "Active" }
   ],
   "token_details": {
     "symbol": "HEXPUNK",
-    "standard": "B20 (ERC-20 superset)",
+    "standard": "B20 (ERC-20 superset, Admin-Less Day 90 Sealed)",
     "address": "0xb20000000000000000000024A9Cd928Ff6277db8",
     "total_supply": "3,000,000",
     "decimals": 18
   },
   "official_links": {
     "website": "https://hexpunk.xyz",
+    "forensic_lab": "https://hexpunk.xyz/pathologist",
+    "x402_manifest": "https://hexpunk.xyz/.well-known/x402-routes",
     "manifesto": "https://hexpunk.xyz/#manifiesto",
     "basescan_wallet": "https://basescan.org/address/0xcb8e5DAE6ccf90c31d723046f4034F3B20b9f2Ae"
   }

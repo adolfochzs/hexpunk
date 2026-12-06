@@ -1,12 +1,28 @@
 {
   "rewrites": [
     {
+      "source": "/.well-known/agent-card.json",
+      "destination": "/agent-card.json"
+    },
+    {
       "source": "/(.*)/\\.well-known/agent-card.json",
-      "destination": "/.well-known/agent-card.json"
+      "destination": "/agent-card.json"
+    },
+    {
+      "source": "/.well-known/agent.json",
+      "destination": "/agent.json"
     },
     {
       "source": "/(.*)/\\.well-known/agent.json",
-      "destination": "/.well-known/agent.json"
+      "destination": "/agent.json"
+    },
+    {
+      "source": "/.well-known/x402-routes",
+      "destination": "/api/x402-routes"
+    },
+    {
+      "source": "/.well-known/x402",
+      "destination": "/api/x402-routes"
     },
     {
       "source": "/pathologist",
