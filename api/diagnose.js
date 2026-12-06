@@ -65,22 +65,22 @@ export default async function handler(req, res) {
     "image": "https://hexpunk.xyz/token-icon.png",
     "supportedInterfaces": [
       {
-        "url": "https://hexpunk.xyz/api/toxicology/biopsy",
+        "url": "https://www.hexpunk.xyz/api/toxicology/biopsy",
         "protocolBinding": "HTTP-X402-V2",
         "protocolVersion": "2.0"
       },
       {
-        "url": "https://hexpunk.xyz/api/toxicology/triage",
+        "url": "https://www.hexpunk.xyz/api/toxicology/triage",
         "protocolBinding": "HTTP-GET",
         "protocolVersion": "1.0"
       },
       {
-        "url": "https://hexpunk.xyz/api/diagnose",
+        "url": "https://www.hexpunk.xyz/api/diagnose",
         "protocolBinding": "JSON-RPC",
         "protocolVersion": "1.0"
       },
       {
-        "url": "https://hexpunk.xyz/api/diagnose",
+        "url": "https://www.hexpunk.xyz/api/diagnose",
         "protocolBinding": "HTTP-POST",
         "protocolVersion": "1.0"
       }
@@ -90,7 +90,7 @@ export default async function handler(req, res) {
       "pushNotifications": false,
       "a2aVersion": "1.0",
       "x402Version": 2,
-      "x402BazaarDiscovery": "https://hexpunk.xyz/.well-known/x402-routes",
+      "x402BazaarDiscovery": "https://www.hexpunk.xyz/.well-known/x402-routes",
       "b20GovernanceAudit": true,
       "dexExitLiquidityOracle": true,
       "b20TransferWithMemo": true,
@@ -113,7 +113,7 @@ export default async function handler(req, res) {
         "description": "Call BEFORE executing any token swap on Base Mainnet. Audits native Base B20 precompiles (adminCount, pause bitmask, transfer policies, supplyCap) and ERC-20/EIP-1967 proxies, quotes Aerodrome & Uniswap exit depth, and returns ALLOW / CAP_SIZE / BLOCK with maxSafeTradeUsd ($0.02 USDC via x402).",
         "tags": ["x402", "security", "rug-check", "honeypot", "b20", "aerodrome", "uniswap", "base"],
         "examples": [
-          "GET https://hexpunk.xyz/api/toxicology/biopsy?token=0xb20000000000000000000024A9Cd928Ff6277db8&size_usd=100"
+          "GET https://www.hexpunk.xyz/api/toxicology/biopsy?token=0xb20000000000000000000024A9Cd928Ff6277db8&size_usd=100"
         ],
         "parameters": {
           "token": { "type": "string", "description": "Target Base Mainnet ERC-20 or B20 token address (0x...)" },
@@ -126,7 +126,7 @@ export default async function handler(req, res) {
         "description": "Free pre-check verifying Base contract deployment, B20 vs ERC-20 standard, and active DEX pool presence.",
         "tags": ["free", "triage", "base", "token-check"],
         "examples": [
-          "GET https://hexpunk.xyz/api/toxicology/triage?token=0xb20000000000000000000024A9Cd928Ff6277db8"
+          "GET https://www.hexpunk.xyz/api/toxicology/triage?token=0xb20000000000000000000024A9Cd928Ff6277db8"
         ],
         "parameters": {
           "token": { "type": "string", "description": "Target Base Mainnet token contract address (0x...)" }

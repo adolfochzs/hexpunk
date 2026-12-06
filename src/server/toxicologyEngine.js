@@ -413,7 +413,7 @@ export async function runToxicologyTriage(rawTokenAddress) {
       price: "$0.02 USDC",
       network: "eip155:8453",
       method: "GET",
-      endpoint: `https://hexpunk.xyz/api/toxicology/biopsy?token=${token}&size_usd=100`,
+      endpoint: `https://www.hexpunk.xyz/api/toxicology/biopsy?token=${token}&size_usd=100`,
       unlocks: [
         "Full B20 ERC-7201 adminCount, pause bitmask & transfer policy audit",
         "ERC-20 owner(), EIP-1967 upgradeable proxy & hidden blacklist/tax bytecode scan",

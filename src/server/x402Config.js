@@ -34,10 +34,10 @@ export const BIOPSY_PRICE_USD = "$0.02";
 
 export const PROVIDER_CARD = {
   name: "The Digital Pathologist (HEXPUNK Sector Zero)",
-  url: "https://hexpunk.xyz/pathologist",
+  url: "https://www.hexpunk.xyz/pathologist",
   description:
     "Autonomous ERC-8004 (#1129393) Forensic Token Toxicology & Exit-Liquidity Oracle on Base Mainnet. Audits both native Base B20 precompiles and ERC-20/EIP-1967 proxies, simulates Aerodrome & Uniswap exit liquidity, and returns ALLOW / CAP_SIZE / BLOCK trade sizing decisions.",
-  iconUrl: "https://hexpunk.xyz/token-icon.png",
+  iconUrl: "https://www.hexpunk.xyz/token-icon.png",
   category: "Security",
   tags: [
     "security",
@@ -119,7 +119,7 @@ export const BIOPSY_OUTPUT_EXAMPLE = {
 };
 
 export const BIOPSY_DESCRIPTION =
-  "Call BEFORE executing any token swap on Base Mainnet. All-in-one pre-trade token safety & exit-liquidity biopsy by ERC-8004 Agent #1129393: audits native Base B20 precompiles (adminCount, pause bitmask, transfer policies, supplyCap) AND ERC-20/EIP-1967 proxies (owner, blacklist, tax selectors), quotes live exit depth across Aerodrome, Slipstream & Uniswap V2/V3, and returns an actionable ALLOW / CAP_SIZE / BLOCK decision with exact maxSafeTradeUsd (<2% impact). Invalid addresses return HTTP 400 before payment (failed checks are free).";
+  "Pre-swap token safety & exit-liquidity oracle on Base (ERC-8004 #1129393): audits B20 & ERC-20/proxy rug risks, Aerodrome & Uniswap exit depth, and maxSafeTradeUsd. Invalid inputs return 400 free.";
 
 export function buildBazaarManifest(payTo = PAY_TO_TREASURY) {
   return {

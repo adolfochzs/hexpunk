@@ -60,7 +60,7 @@ export default async function handler(req, res) {
     res.setHeader("Retry-After", String(rl.retryAfter));
     return res.status(429).json({
       error: "Free triage rate limit reached. Use the dedicated x402 endpoint /api/toxicology/biopsy ($0.02 USDC).",
-      upgrade: "https://hexpunk.xyz/api/toxicology/biopsy",
+      upgrade: "https://www.hexpunk.xyz/api/toxicology/biopsy",
     });
   }
 

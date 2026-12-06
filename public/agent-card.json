@@ -8,17 +8,17 @@
   "agent_type": "autonomous",
   "supportedInterfaces": [
     {
-      "url": "https://hexpunk.xyz/api/toxicology/biopsy",
+      "url": "https://www.hexpunk.xyz/api/toxicology/biopsy",
       "protocolBinding": "HTTP-X402-V2",
       "protocolVersion": "2.0"
     },
     {
-      "url": "https://hexpunk.xyz/api/toxicology/triage",
+      "url": "https://www.hexpunk.xyz/api/toxicology/triage",
       "protocolBinding": "HTTP-GET",
       "protocolVersion": "1.0"
     },
     {
-      "url": "https://hexpunk.xyz/api/diagnose",
+      "url": "https://www.hexpunk.xyz/api/diagnose",
       "protocolBinding": "HTTP-POST",
       "protocolVersion": "1.0"
     }
@@ -28,7 +28,7 @@
     "pushNotifications": false,
     "a2aVersion": "1.0",
     "x402Version": 2,
-    "x402BazaarDiscovery": "https://hexpunk.xyz/.well-known/x402-routes",
+    "x402BazaarDiscovery": "https://www.hexpunk.xyz/.well-known/x402-routes",
     "b20GovernanceAudit": true,
     "dexExitLiquidityOracle": true,
     "b20TransferWithMemo": true,
@@ -65,7 +65,7 @@
       "description": "Call BEFORE executing any token swap on Base Mainnet. Audits native Base B20 precompiles (adminCount, pause bitmask, transfer policies, supplyCap) AND ERC-20/EIP-1967 proxies (owner, blacklist, tax selectors), quotes live exit depth across Aerodrome, Slipstream & Uniswap V2/V3, and returns an actionable ALLOW / CAP_SIZE / BLOCK decision with maxSafeTradeUsd (<2% impact). Invalid addresses return HTTP 400 before payment.",
       "tags": ["x402", "security", "rug-check", "honeypot", "b20", "aerodrome", "uniswap", "base"],
       "examples": [
-        "GET https://hexpunk.xyz/api/toxicology/biopsy?token=0xb20000000000000000000024A9Cd928Ff6277db8&size_usd=100"
+        "GET https://www.hexpunk.xyz/api/toxicology/biopsy?token=0xb20000000000000000000024A9Cd928Ff6277db8&size_usd=100"
       ],
       "parameters": {
         "token": { "type": "string", "description": "Target Base Mainnet ERC-20 or B20 token address (0x...)" },
@@ -78,7 +78,7 @@
       "description": "Free pre-check verifying Base contract deployment, B20 vs ERC-20 standard, and active DEX pool presence.",
       "tags": ["free", "triage", "base", "token-check"],
       "examples": [
-        "GET https://hexpunk.xyz/api/toxicology/triage?token=0xb20000000000000000000024A9Cd928Ff6277db8"
+        "GET https://www.hexpunk.xyz/api/toxicology/triage?token=0xb20000000000000000000024A9Cd928Ff6277db8"
       ],
       "parameters": {
         "token": { "type": "string", "description": "Target Base Mainnet token contract address (0x...)" }
@@ -90,7 +90,7 @@
       "description": "Performs clinical biopsy on EVM wallets on Base Mainnet to diagnose Bit Rot and dormancy.",
       "tags": ["forensics", "bit-rot", "wallet", "base", "hexpunk"],
       "examples": [
-        "POST https://hexpunk.xyz/api/diagnose {\"address\":\"0xcb8e5DAE6ccf90c31d723046f4034F3B20b9f2Ae\"}"
+        "POST https://www.hexpunk.xyz/api/diagnose {\"address\":\"0xcb8e5DAE6ccf90c31d723046f4034F3B20b9f2Ae\"}"
       ],
       "parameters": {
         "address": { "type": "string", "description": "Target 0x... EVM wallet address on Base" }
@@ -102,7 +102,7 @@
       "id": "pre-swap-toxicology-biopsy",
       "type": "x402",
       "protocol": "x402-v2",
-      "endpoint": "https://hexpunk.xyz/api/toxicology/biopsy",
+      "endpoint": "https://www.hexpunk.xyz/api/toxicology/biopsy",
       "method": "GET",
       "contentType": "application/json",
       "description": "All-in-one Base B20 + ERC-20 rug/permission audit & Aerodrome/Uniswap exit liquidity sizing oracle. Failed checks return 400 free of charge.",
@@ -118,7 +118,7 @@
       "id": "free-token-triage",
       "type": "a2a",
       "protocol": "http",
-      "endpoint": "https://hexpunk.xyz/api/toxicology/triage",
+      "endpoint": "https://www.hexpunk.xyz/api/toxicology/triage",
       "method": "GET",
       "contentType": "application/json",
       "description": "Free instant token existence, B20/ERC-20 standard classification, and DEX pool presence check.",
@@ -129,7 +129,7 @@
       "id": "digital-autopsy",
       "type": "a2a",
       "protocol": "http",
-      "endpoint": "https://hexpunk.xyz/api/diagnose",
+      "endpoint": "https://www.hexpunk.xyz/api/diagnose",
       "method": "POST",
       "contentType": "application/json",
       "description": "Autonomous wallet biopsy diagnosing gas exhaustion and Bit Rot necrosis.",
@@ -179,7 +179,7 @@
   "official_links": {
     "website": "https://hexpunk.xyz",
     "forensic_lab": "https://hexpunk.xyz/pathologist",
-    "x402_manifest": "https://hexpunk.xyz/.well-known/x402-routes",
+    "x402_manifest": "https://www.hexpunk.xyz/.well-known/x402-routes",
     "manifesto": "https://hexpunk.xyz/#manifiesto",
     "basescan_wallet": "https://basescan.org/address/0xcb8e5DAE6ccf90c31d723046f4034F3B20b9f2Ae"
   }

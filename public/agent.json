@@ -8,17 +8,17 @@
   "agent_type": "autonomous",
   "supportedInterfaces": [
     {
-      "url": "https://hexpunk.xyz/api/toxicology/biopsy",
+      "url": "https://www.hexpunk.xyz/api/toxicology/biopsy",
       "protocolBinding": "HTTP-X402-V2",
       "protocolVersion": "2.0"
     },
     {
-      "url": "https://hexpunk.xyz/api/toxicology/triage",
+      "url": "https://www.hexpunk.xyz/api/toxicology/triage",
       "protocolBinding": "HTTP-GET",
       "protocolVersion": "1.0"
     },
     {
-      "url": "https://hexpunk.xyz/api/diagnose",
+      "url": "https://www.hexpunk.xyz/api/diagnose",
       "protocolBinding": "HTTP-POST",
       "protocolVersion": "1.0"
     }
@@ -28,7 +28,7 @@
     "pushNotifications": false,
     "a2aVersion": "1.0",
     "x402Version": 2,
-    "x402BazaarDiscovery": "https://hexpunk.xyz/.well-known/x402-routes",
+    "x402BazaarDiscovery": "https://www.hexpunk.xyz/.well-known/x402-routes",
     "b20GovernanceAudit": true,
     "dexExitLiquidityOracle": true,
     "b20TransferWithMemo": true,
@@ -63,7 +63,7 @@
       "id": "pre-swap-toxicology-biopsy",
       "type": "x402",
       "protocol": "x402-v2",
-      "endpoint": "https://hexpunk.xyz/api/toxicology/biopsy",
+      "endpoint": "https://www.hexpunk.xyz/api/toxicology/biopsy",
       "method": "GET",
       "pricing": {
         "amount": "0.02",
@@ -76,7 +76,7 @@
       "id": "free-token-triage",
       "type": "a2a",
       "protocol": "http",
-      "endpoint": "https://hexpunk.xyz/api/toxicology/triage",
+      "endpoint": "https://www.hexpunk.xyz/api/toxicology/triage",
       "method": "GET",
       "pricing": "free"
     },
@@ -84,7 +84,7 @@
       "id": "digital-autopsy",
       "type": "a2a",
       "protocol": "http",
-      "endpoint": "https://hexpunk.xyz/api/diagnose",
+      "endpoint": "https://www.hexpunk.xyz/api/diagnose",
       "method": "POST",
       "pricing": "free"
     }
